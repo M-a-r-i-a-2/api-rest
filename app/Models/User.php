@@ -12,6 +12,7 @@ class User extends Authenticatable implements JWTSubject
     use Notifiable;
 
     protected $table = 'cat_usuarios';
+    protected $primaryKey = 'id_usuario';
     public $timestamps = false;
 
     protected $fillable = [
@@ -38,5 +39,3 @@ class User extends Authenticatable implements JWTSubject
         return [];
     }
 }
-
-
