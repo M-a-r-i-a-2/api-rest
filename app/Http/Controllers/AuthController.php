@@ -10,33 +10,25 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 class AuthController extends Controller
 {
     public function login(Request $request)
-{
-    $request->validate([
-        'username' => 'required',
-        'password' => 'required'
-    ]);
+    {
+        $request->validate([
+            'username' => 'required',
+            'password' => 'required'
+        ]);
 
-    $user = User::where('username', $request->username)->first();
+        $user = User::where('username', $request->username)->first();
 
-    if (!$user) {
+        if (!$user || !password_verify($request->password, $user->password)) {
+            return response()->json([
+                'mensaje' => 'Credenciales incorrectas'
+            ], 401);
+        }
+
+        $token = JWTAuth::fromUser($user);
+
         return response()->json([
-            'mensaje' => 'Usuario no encontrado'
-        ], 404);
-    }
-
-    if (!password_verify($request->password, $user->password)) {
-        return response()->json([
-            'mensaje' => 'Contraseña incorrecta'
-        ], 401);
-    }
-
-    $token = JWTAuth::fromUser($user);
-
-    return response()->json([
-        'mensaje' => 'Acceso correcto',
-        'token' => $token
-    ]);
-
-    
+            'mensaje' => 'Acceso correcto',
+            'token' => $token
+        ]);
     }
 }
